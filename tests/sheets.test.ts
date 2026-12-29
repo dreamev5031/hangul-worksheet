@@ -20,43 +20,25 @@ test('모든 종류가 여러 번 뽑아도 깨진 값이 없다', () => {
     answers.forEach((a) => assert.doesNotMatch(a, /undefined|NaN|^$/, k.id))
   }
 })
-test('덧셈·뺄셈은 답이 맞고 0~9 안이며 한 장에 같은 문제가 없다', () => {
-  for (const id of ['a5', 's5', 'mix5', 'a', 's', 'mix', 'ap', 'sp']) for (let i = 0; i < 300; i++) {
-    const { html, answers } = pickSheet(id, i % 10, i).body
-    const qs = [...html.matchAll(/class="eq">(\d+) ([+−]) (\d+)/g)]
+const calc = (a: number, op: string, b: number) => (op === '+' ? a + b : a - b)
+test('수학은 숫자 식만, 모든 수가 20 이하이고 정답이 맞고 한 장에 같은 문제가 없다', () => {
+  for (const k of KINDS.filter((x) => x.subject === '수학')) for (let i = 0; i < 400; i++) {
+    const { html, answers } = pickSheet(k.id, i % 10, i).body
+    assert.doesNotMatch(html, /\p{Extended_Pictographic}|<svg/u)
+    const gap = k.id.startsWith('gap')
+    const qs = [...html.matchAll(/class="eq(?: gap)?">(.*?)<\/span><\/div>/g)].map((x, n) => x[1].replace(/<span class="box"><\/span>|<span class="box">$/, answers![n]))
     assert.equal(qs.length, answers!.length)
-    assert.equal(new Set(qs.map((q) => q[0])).size, qs.length)
-    qs.forEach((q, n) => { const v = q[2] === '+' ? +q[1] + +q[3] : +q[1] - +q[3]; assert.equal(String(v), answers![n]); assert.ok(v >= 0 && v <= 9) })
-  }
-})
-test('세기 그림 개수와 정답이 같다', () => {
-  for (let i = 0; i < 200; i++) {
-    const { html, answers } = pickSheet('count', i % 10, i).body
-    assert.deepEqual(html.split('class="card count"').slice(1).map((c) => String(c.match(/<i /g)!.length)), answers)
-  }
-})
-test('묶어 세기 점 개수와 정답이 같다', () => {
-  for (const id of ['t20', 't50']) for (let i = 0; i < 200; i++) {
-    const { html, answers } = pickSheet(id, i % 10, i).body
-    html.split('class="card tens"').slice(1).forEach((c, n) => assert.ok(answers![n].endsWith('모두 ' + c.match(/<circle/g)!.length)))
-  }
-})
-test('크기 비교 정답이 맞다', () => {
-  for (const id of ['c9', 'c50']) for (let i = 0; i < 200; i++) {
-    const { html, answers } = pickSheet(id, i % 10, i).body
-    html.split('class="card cmp"').slice(1).forEach((c, n) => {
-      const [, a, b] = c.match(/<b>(\d+)<\/b><b>(\d+)/)!
-      assert.equal(answers![n], String((n < 6 ? Math.max : Math.min)(+a, +b)))
-    })
-  }
-})
-test('모으기·가르기 합이 맞다', () => {
-  for (const id of ['b9', 'b10']) for (let i = 0; i < 200; i++) {
-    const { html, answers } = pickSheet(id, i % 10, i).body
-    html.split('class="card bond"').slice(1).forEach((c, n) => {
-      const v = [...c.matchAll(/<text[^>]*>(\d+)</g)].map((x) => +x[1])
-      assert.equal(+answers![n], n < 4 && id === 'b9' ? v[0] + v[1] : Math.abs(v[0] - v[1]))
-    })
+    assert.equal(new Set(qs).size, qs.length, k.id)
+    const max = /5$/.test(k.id) ? 5 : /10$/.test(k.id) ? 10 : 20
+    for (const q of qs) {
+      const [a, op, b, , c] = q.split(' ')
+      assert.equal(calc(+a, op, +b), +c, k.id + ' ' + q)
+      for (const n of [a, b, c]) assert.ok(+n >= 0 && +n <= max, k.id + ' ' + q)
+      const carry = op === '+' ? (+a % 10) + (+b % 10) > 9 : +a % 10 < +b % 10
+      if (['ae', 'se', 'mixe'].includes(k.id)) assert.ok(!carry, q)
+      if (['ac', 'sc', 'mixc'].includes(k.id)) assert.ok(carry, q)
+    }
+    assert.equal(qs.length, gap || ['a5', 's5'].includes(k.id) ? 12 : 14)
   }
 })
 test('낱말과 문장 자료', () => {
@@ -70,19 +52,4 @@ test('직접 쓰기는 장을 나누고 태그를 막는다', () => {
   assert.equal(customPages('가\n나\n다\n라\n마\n바\n사\n아').length, 2)
   assert.doesNotMatch(customPages('<b>\n<img src=x>').map((p) => p.html).join(''), /<b>\n|<img/)
   assert.match(text(customPages('친구야, 안녕?')[0].html), /친구야, 안녕\?/)
-})
-test('빈칸 채우기와 이야기 문제 정답이 맞다', () => {
-  const ok = (a: number, op: string, b: number, c: number) => assert.equal(op === '+' ? a + b : a - b, c)
-  for (let i = 0; i < 300; i++) {
-    const g = pickSheet('gap', i % 10, i).body
-    const qs = [...g.html.matchAll(/class="eq gap">(.*?)<\/span><\/div>/g)].map((x, n) => x[1].replace(/<span class="box"><\/span>/, g.answers![n]))
-    assert.equal(qs.length, 12)
-    qs.forEach((q) => { const [a, op, b, , c] = q.split(' '); ok(+a, op, +b, +c) })
-    const s = pickSheet('story', i % 10, i).body
-    s.html.split('class="card story"').slice(1).forEach((c, n) => {
-      const nums = [...text(c.split('<div>')[1]).matchAll(/\d+/g)].map((x) => +x[0]), [a, op, b, , v] = s.answers![n].split(' ')
-      assert.deepEqual(nums, [+a, +b]); ok(+a, op, +b, +v)
-      assert.equal(op, /더 (샀|날|불|탔)|어제|빨간/.test(c) ? '+' : '−')
-    })
-  }
 })

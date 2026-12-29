@@ -32,7 +32,7 @@ function page(s: Sheet): string {
 function answerPages(list: Sheet[]): string {
   const rows = list.filter((s) => s.body.answers).map((s) => `<div class="ans"><b>${[s.label, s.kind.subject, s.kind.name].filter(Boolean).join(' · ')}</b><p>${s.body.answers!.map((a, i) => `<span><i>${i + 1}</i>${a}</span>`).join('')}</p></div>`)
   let html = ''
-  for (let i = 0; i < rows.length; i += 11) html += `<section class="page answer"><header><h2>정답 (어른용)</h2></header>${rows.slice(i, i + 11).join('')}</section>`
+  for (let i = 0; i < rows.length; i += 10) html += `<section class="page answer"><header><h2>정답 (어른용)</h2></header>${rows.slice(i, i + 10).join('')}</section>`
   return html
 }
 function render() {
@@ -53,7 +53,7 @@ function fit() {
 }
 const row = (k: Kind) => `<div class="row"><span>${k.name}</span><button type="button" data-step="${k.id}" data-d="-1" aria-label="${k.name} 줄이기">−</button><output>${st.picks[k.id] ?? 0}</output><button type="button" data-step="${k.id}" data-d="1" aria-label="${k.name} 늘리기">＋</button></div>`
 
-$('#app').innerHTML = `<aside><h1>초1 준비 학습지</h1><p class="lead">1학년 1학기 국어·수학을 집에서 뽑아 써요.</p>
+$('#app').innerHTML = `<aside><h1>초1 준비 학습지</h1><p class="lead">초1 국어와 덧셈·뺄셈을 집에서 뽑아 써요.</p>
 <div class="seg"><button type="button" data-mode="plan">날짜별 묶음</button><button type="button" data-mode="pick">골라 뽑기</button></div>
 <label class="f">아이 이름<input id="name" maxlength="10" placeholder="종이에 미리 찍혀요" autocomplete="off"></label>
 <div id="plan"><label class="f">어디서부터<select id="from">${Array.from({ length: DAYS }, (_, i) => `<option value="${i + 1}">${i + 1}일째 · ${byId(daySheet('국어', i + 1, 1).kind.id).name} / ${daySheet('수학', i + 1, 1).kind.name}</option>`).join('')}</select></label>
