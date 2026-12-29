@@ -33,13 +33,16 @@ export const KINDS: Kind[] = [
   m('mixc', '10이 넘는 덧셈과 뺄셈', '＋인지 −인지 잘 보고 계산해 보세요.', M.mixedCarry),
   m('mix20', '덧셈과 뺄셈 (20까지)', '＋인지 −인지 잘 보고 계산해 보세요.', M.mixed20),
   m('gap20', '빈칸 채우기 (20까지)', '식이 맞도록 빈칸에 알맞은 수를 써 보세요.', M.gap20),
+  m('a3', '세 수 덧셈 (20까지)', '앞에서부터 차례로 더해 보세요.', M.add3),
+  m('s3', '세 수 뺄셈 (20까지)', '앞에서부터 차례로 빼 보세요.', M.sub3),
+  m('mix3', '세 수 덧셈과 뺄셈 (20까지)', '＋인지 −인지 잘 보고, 앞에서부터 차례로 계산해 보세요.', M.mixed3),
 ]
 export const byId = (id: string) => KINDS.find((x) => x.id === id)!
 
 export const DAYS = 30
 export const PLAN = {
   국어: 'w1 m1 w1b first w1c fruit animal fill m2 body family hello school class fill sSchool town food double m2 sFamily sound week fill sDay first sNature dict m2 dict'.split(' '),
-  수학: 'a5 s5 mix5 a10 a10 s10 s10 mix10 gap10 mix10 ae ae se se mixe ae se mixe gap10 mixe ac ac sc sc ac sc mixc mix20 gap20 mix20'.split(' '),
+  수학: 'ae se ae se mixe ac ac sc sc mixc ac sc ac sc mixc mix20 gap20 mix20 gap20 mix20 gap20 mix20 a3 a3 s3 s3 mix3 a3 s3 mix3'.split(' '),
 }
 export type Sheet = { kind: Kind; label: string; body: Body }
 /** 같은 날짜·같은 문제 번호면 언제 뽑아도 같은 문제가 나온다. */

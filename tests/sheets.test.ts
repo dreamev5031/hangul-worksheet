@@ -25,20 +25,25 @@ test('수학은 숫자 식만, 모든 수가 20 이하이고 정답이 맞고 �
   for (const k of KINDS.filter((x) => x.subject === '수학')) for (let i = 0; i < 400; i++) {
     const { html, answers } = pickSheet(k.id, i % 10, i).body
     assert.doesNotMatch(html, /\p{Extended_Pictographic}|<svg/u)
-    const gap = k.id.startsWith('gap')
     const qs = [...html.matchAll(/class="eq(?: gap)?">(.*?)<\/span><\/div>/g)].map((x, n) => x[1].replace(/<span class="box"><\/span>|<span class="box">$/, answers![n]))
     assert.equal(qs.length, answers!.length)
     assert.equal(new Set(qs).size, qs.length, k.id)
     const max = /5$/.test(k.id) ? 5 : /10$/.test(k.id) ? 10 : 20
     for (const q of qs) {
-      const [a, op, b, , c] = q.split(' ')
+      const [a, op, b, x, c, , d] = q.split(' ')
+      if (x !== '=') {
+        const mid = calc(+a, op, +b)
+        assert.equal(calc(mid, x, +c), +d, q)
+        for (const n of [a, b, mid, c, d]) assert.ok(+n >= 1 && +n <= 20, q)
+        continue
+      }
       assert.equal(calc(+a, op, +b), +c, k.id + ' ' + q)
       for (const n of [a, b, c]) assert.ok(+n >= 0 && +n <= max, k.id + ' ' + q)
       const carry = op === '+' ? (+a % 10) + (+b % 10) > 9 : +a % 10 < +b % 10
       if (['ae', 'se', 'mixe'].includes(k.id)) assert.ok(!carry, q)
       if (['ac', 'sc', 'mixc'].includes(k.id)) assert.ok(carry, q)
     }
-    assert.equal(qs.length, gap || ['a5', 's5'].includes(k.id) ? 12 : 14)
+    assert.equal(qs.length, ['a5', 's5', 'gap10'].includes(k.id) ? 12 : ['mix5', 'a10', 's10', 'mix10'].includes(k.id) ? 14 : 20, k.id)
   }
 })
 test('낱말과 문장 자료', () => {

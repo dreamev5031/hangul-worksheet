@@ -32,7 +32,7 @@ function page(s: Sheet): string {
 function answerPages(list: Sheet[]): string {
   const rows = list.filter((s) => s.body.answers).map((s) => `<div class="ans"><b>${[s.label, s.kind.subject, s.kind.name].filter(Boolean).join(' · ')}</b><p>${s.body.answers!.map((a, i) => `<span><i>${i + 1}</i>${a}</span>`).join('')}</p></div>`)
   let html = ''
-  for (let i = 0; i < rows.length; i += 11) html += `<section class="page answer"><header><h2>정답 (어른용)</h2></header>${rows.slice(i, i + 11).join('')}</section>`
+  for (let i = 0; i < rows.length; i += 10) html += `<section class="page answer"><header><h2>정답 (어른용)</h2></header>${rows.slice(i, i + 10).join('')}</section>`
   return html
 }
 function render() {
