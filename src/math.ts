@@ -1,18 +1,8 @@
-import { box, draw, grid, int, no, shuffle, strokes, type Body, type Cell, type Rng } from './kit.ts'
+import { box, draw, int, no, shuffle, type Body, type Rng } from './kit.ts'
 
 const THINGS = ['🍎', '🍓', '⭐', '🐥', '🌸', '🎈', '🐟', '🍪', '🚗', '🍋']
 const many = (e: string, n: number, off = 0) => `<span class="many">${Array.from({ length: n }, (_, i) => `<i class="${i >= n - off ? 'x' : ''}">${e}</i>`).join('')}</span>`
 
-export function writeNumbers(_: Rng, v: number): Body {
-  const list = v % 2 ? [6, 7, 8, 9, 0] : [1, 2, 3, 4, 5]
-  const name = ['영', '일 · 하나', '이 · 둘', '삼 · 셋', '사 · 넷', '오 · 다섯', '육 · 여섯', '칠 · 일곱', '팔 · 여덟', '구 · 아홉']
-  return {
-    html: `<div class="stack">${list.map((n) => {
-      const cells: Cell[] = Array.from({ length: 14 }, (_, i) => (i < 9 ? { t: String(n) } : {}))
-      return `<div class="jamo num"><div class="guide">${strokes(String(n), 32)}<span>${name[n]}</span></div>${grid(cells, 7, 18.5)}</div>`
-    }).join('')}</div>`,
-  }
-}
 export function count(r: Rng): Body {
   const ns = [...shuffle(r, [1, 2, 3, 4]).slice(0, 2), ...shuffle(r, [5, 6, 7, 8, 9]), int(r, 6, 9)]
   const a = shuffle(r, ns), e = draw(r, THINGS, 8)
@@ -85,11 +75,46 @@ function pictureEq(r: Rng, qs: Eq[], add: boolean): Body {
   const e = draw(r, THINGS, qs.length)
   return { html: `<div class="stack">${qs.map((q, i) => `<div class="card pic">${no(i)}<div class="scene">${add ? `${many(e[i], q.a)}<b>＋</b>${many(e[i], q.b)}` : many(e[i], q.a, q.b)}</div>${eq(q)}</div>`).join('')}</div>`, answers: qs.map((q) => String(solve(q))) }
 }
-export const addPic = (r: Rng) => pictureEq(r, draw(r, ADD, 6), true)
-export const subPic = (r: Rng) => pictureEq(r, draw(r, SUB, 6), false)
+const ADD5 = ADD.filter((q) => solve(q) <= 5), SUB5 = SUB.filter((q) => q.a <= 5)
+/** 처음 두 장은 5까지, 그다음부터 9까지 */
+export const addPic = (r: Rng, v: number) => pictureEq(r, draw(r, v < 2 ? ADD5 : ADD, 6), true)
+export const subPic = (r: Rng, v: number) => pictureEq(r, draw(r, v < 2 ? SUB5 : SUB, 6), false)
 const plain = (qs: Eq[]): Body => ({ html: `<div class="two eqs">${qs.map((q, i) => `<div>${no(i)}${eq(q)}</div>`).join('')}</div>`, answers: qs.map((q) => String(solve(q))) })
 export const add = (r: Rng) => plain(shuffle(r, [...draw(r, ADD, 13), draw(r, ADD0, 1)[0]]))
 export const sub = (r: Rng) => plain(shuffle(r, [...draw(r, SUB, 13), draw(r, SUB0, 1)[0]]))
+export const add5 = (r: Rng) => plain(shuffle(r, [...ADD5, { a: 0, b: int(r, 1, 5), op: '+' }, { a: int(r, 1, 5), b: 0, op: '+' }]))
+export const sub5 = (r: Rng) => plain(shuffle(r, [...SUB5, { a: int(r, 1, 2), b: 0, op: '−' }, ((n) => ({ a: n, b: n, op: '−' as const }))(int(r, 3, 5))]))
+export const mixed5 = (r: Rng) => plain(shuffle(r, [...draw(r, ADD5, 7), ...draw(r, SUB5, 7)]))
+export function blanks(r: Rng): Body {
+  const qs = shuffle(r, [...draw(r, ADD, 8).map((q, i) => ({ ...q, hide: i < 5 ? 'b' : 'a' })), ...draw(r, SUB, 4).map((q) => ({ ...q, hide: 'b' }))])
+  return {
+    html: `<div class="two eqs">${qs.map((q, i) => `<div>${no(i)}<span class="eq gap">${q.hide === 'a' ? box() : q.a} ${q.op} ${q.hide === 'b' ? box() : q.b} = ${solve(q)}</span></div>`).join('')}</div>`,
+    answers: qs.map((q) => String(q.hide === 'a' ? q.a : q.b)),
+  }
+}
+const PLUS: [string, (a: number, b: number) => string][] = [
+  ['🍎', (a, b) => `사과가 ${a}개 있어요. ${b}개를 더 샀어요. 사과는 모두 몇 개일까요?`],
+  ['🦋', (a, b) => `나비 ${a}마리가 있어요. ${b}마리가 더 날아왔어요. 나비는 모두 몇 마리일까요?`],
+  ['🎈', (a, b) => `풍선을 ${a}개 불었어요. ${b}개를 더 불었어요. 풍선은 모두 몇 개일까요?`],
+  ['🚌', (a, b) => `버스에 ${a}명이 타고 있어요. ${b}명이 더 탔어요. 모두 몇 명일까요?`],
+  ['🍪', (a, b) => `과자를 어제 ${a}개, 오늘 ${b}개 먹었어요. 모두 몇 개를 먹었을까요?`],
+  ['🐟', (a, b) => `빨간 물고기 ${a}마리와 파란 물고기 ${b}마리가 있어요. 모두 몇 마리일까요?`],
+]
+const MINUS: [string, (a: number, b: number) => string][] = [
+  ['🍓', (a, b) => `딸기가 ${a}개 있어요. ${b}개를 먹었어요. 남은 딸기는 몇 개일까요?`],
+  ['🐦', (a, b) => `새 ${a}마리가 앉아 있어요. ${b}마리가 날아갔어요. 남은 새는 몇 마리일까요?`],
+  ['🍬', (a, b) => `사탕이 ${a}개 있어요. 친구에게 ${b}개를 주었어요. 남은 사탕은 몇 개일까요?`],
+  ['🚌', (a, b) => `버스에 ${a}명이 타고 있어요. ${b}명이 내렸어요. 남은 사람은 몇 명일까요?`],
+  ['🍞', (a, b) => `빵이 ${a}개, 우유가 ${b}개 있어요. 빵은 우유보다 몇 개 더 많을까요?`],
+]
+export function stories(r: Rng): Body {
+  const plus = shuffle(r, PLUS).slice(0, 3), minus = shuffle(r, MINUS).slice(0, 2), qa = draw(r, ADD, 3), qs = draw(r, SUB, 2)
+  const all = shuffle(r, [...plus.map(([e, t], i) => ({ e, t, q: qa[i] })), ...minus.map(([e, t], i) => ({ e, t, q: qs[i] }))])
+  return {
+    html: `<div class="stack">${all.map(({ e, t, q }, i) => `<div class="card story">${no(i)}<span class="emo">${e}</span><div><p>${t(q.a, q.b).replace(/([.]) /g, '$1<br>')}</p><p class="expr">식 ${box()}<i class="op"></i>${box()} = ${box()}</p></div></div>`).join('')}</div>`,
+    answers: all.map(({ q }) => `${q.a} ${q.op} ${q.b} = ${solve(q)}`),
+  }
+}
 export const mixed = (r: Rng) => plain(shuffle(r, [...draw(r, ADD, 7), ...draw(r, SUB, 7)]))
 
 function tens(r: Rng, lo: number, hi: number): Body {

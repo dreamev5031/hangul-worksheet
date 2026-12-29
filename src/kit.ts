@@ -1,4 +1,4 @@
-import { DIGITS, STROKES, type P } from './data.ts'
+import { STROKES, type P } from './data.ts'
 
 export type Rng = () => number
 export function rng(seed: number): Rng {
@@ -48,7 +48,7 @@ export function grid(cells: Cell[], cols: number, size: number, cls = ''): strin
 }
 /** 획 번호와 방향 화살표 */
 export function strokes(ch: string, size: number): string {
-  const list = STROKES[ch] ?? DIGITS[ch]
+  const list = STROKES[ch]
   let base = '', arrows = '', nums = ''
   list.forEach((st, i) => {
     const pts: P[] = 'p' in st ? st.p : Array.from({ length: 41 }, (_, k) => {

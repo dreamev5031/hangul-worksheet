@@ -21,7 +21,7 @@ test('모든 종류가 여러 번 뽑아도 깨진 값이 없다', () => {
   }
 })
 test('덧셈·뺄셈은 답이 맞고 0~9 안이며 한 장에 같은 문제가 없다', () => {
-  for (const id of ['a', 's', 'mix', 'ap', 'sp']) for (let i = 0; i < 300; i++) {
+  for (const id of ['a5', 's5', 'mix5', 'a', 's', 'mix', 'ap', 'sp']) for (let i = 0; i < 300; i++) {
     const { html, answers } = pickSheet(id, i % 10, i).body
     const qs = [...html.matchAll(/class="eq">(\d+) ([+−]) (\d+)/g)]
     assert.equal(qs.length, answers!.length)
@@ -70,4 +70,19 @@ test('직접 쓰기는 장을 나누고 태그를 막는다', () => {
   assert.equal(customPages('가\n나\n다\n라\n마\n바\n사\n아').length, 2)
   assert.doesNotMatch(customPages('<b>\n<img src=x>').map((p) => p.html).join(''), /<b>\n|<img/)
   assert.match(text(customPages('친구야, 안녕?')[0].html), /친구야, 안녕\?/)
+})
+test('빈칸 채우기와 이야기 문제 정답이 맞다', () => {
+  const ok = (a: number, op: string, b: number, c: number) => assert.equal(op === '+' ? a + b : a - b, c)
+  for (let i = 0; i < 300; i++) {
+    const g = pickSheet('gap', i % 10, i).body
+    const qs = [...g.html.matchAll(/class="eq gap">(.*?)<\/span><\/div>/g)].map((x, n) => x[1].replace(/<span class="box"><\/span>/, g.answers![n]))
+    assert.equal(qs.length, 12)
+    qs.forEach((q) => { const [a, op, b, , c] = q.split(' '); ok(+a, op, +b, +c) })
+    const s = pickSheet('story', i % 10, i).body
+    s.html.split('class="card story"').slice(1).forEach((c, n) => {
+      const nums = [...text(c.split('<div>')[1]).matchAll(/\d+/g)].map((x) => +x[0]), [a, op, b, , v] = s.answers![n].split(' ')
+      assert.deepEqual(nums, [+a, +b]); ok(+a, op, +b, +v)
+      assert.equal(op, /더 (샀|날|불|탔)|어제|빨간/.test(c) ? '+' : '−')
+    })
+  }
 })
