@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .jamo{display:flex;align-items:center;justify-content:space-between}.guide{text-align:center;width:42mm}.guide span{display:block;font-size:4.6mm;margin-top:.5mm}
 .pick{padding:0 5mm 0 7mm;gap:6mm;justify-content:center}.pick .emo{font-size:18mm;width:24mm}.word{font-size:8mm;margin:0 0 3mm}.opts{display:flex;gap:4mm;margin:0;font-size:9mm}.opts i{font-style:normal;width:11mm;text-align:center}
 .reads{display:flex;justify-content:space-around;font-size:5.5mm}.reads em{font-size:7.5mm}
+.dict{display:flex;align-items:center;justify-content:space-between}
 .wrow{display:flex;align-items:center;justify-content:space-between}.wrow .grid{margin-right:auto;margin-left:3mm}.wrow .emo{width:24mm;font-size:15.5mm}.wrow .emo:empty{width:12mm}
 .match{flex:1;display:flex;justify-content:space-between;padding:0 8mm}.match>div{display:flex;flex-direction:column;justify-content:space-around}.match p{margin:0;height:30mm;display:flex;align-items:center;gap:7mm}.match .emo{font-size:20mm;width:26mm}.match .word{font-size:11mm;margin:0;min-width:38mm}.dot{width:3.5mm;height:3.5mm;border-radius:50%;background:var(--c)}
 .fill{flex-direction:column;justify-content:center;gap:2.5mm}.fill .top{display:flex;align-items:center;gap:7mm}.fill .emo{font-size:12mm;line-height:1.2}
@@ -48,6 +49,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .eq{font-size:9.5mm;white-space:nowrap}
 .eqs>div{display:flex;align-items:center;gap:5mm}.eqs .eq{font-size:11mm}
 .eq.gap .box{margin:0 1mm}
-.answer h2{font-size:7mm}.answer header{border-color:#6d767d}.ans{border-bottom:.2mm solid #c5ccd1;padding:3mm 0;font-size:4.3mm}.ans b{font-weight:400;color:#5a6269}.ans p{margin:1.5mm 0 0;display:flex;flex-wrap:wrap;gap:1mm 6mm}.ans i{font-style:normal;color:#8a9299;margin-right:1.5mm;font-size:3.5mm}
+.answer h2{font-size:7mm}.answer header{border-color:#6d767d}.ans{border-bottom:.2mm solid #c5ccd1;padding:3mm 0;font-size:4.3mm}.ans b{font-weight:400;color:#5a6269}.ans p{margin:1.5mm 0 0;display:flex;flex-wrap:wrap;gap:1mm 4.2mm}.ans i{font-style:normal;color:#8a9299;margin-right:1.5mm;font-size:3.5mm}
 @media(max-width:900px){#app{grid-template-columns:1fr}aside{position:static;height:auto;border:0}.act{position:sticky;bottom:0;background:#fff}}
 @media print{@page{size:A4 portrait;margin:0}body{background:#fff}aside{display:none!important}#app,#stage{display:block;padding:0;min-height:0;overflow:visible}#pages{zoom:1!important}.page{margin:0}}

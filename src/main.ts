@@ -32,12 +32,12 @@ function page(s: Sheet): string {
 function answerPages(list: Sheet[]): string {
   const rows = list.filter((s) => s.body.answers).map((s) => `<div class="ans"><b>${[s.label, s.kind.subject, s.kind.name].filter(Boolean).join(' · ')}</b><p>${s.body.answers!.map((a, i) => `<span><i>${i + 1}</i>${a}</span>`).join('')}</p></div>`)
   let html = ''
-  for (let i = 0; i < rows.length; i += 10) html += `<section class="page answer"><header><h2>정답 (어른용)</h2></header>${rows.slice(i, i + 10).join('')}</section>`
+  for (let i = 0; i < rows.length; i += 11) html += `<section class="page answer"><header><h2>정답 (어른용)</h2></header>${rows.slice(i, i + 11).join('')}</section>`
   return html
 }
 function render() {
   save()
-  const list = build(), html = list.map(page).join('') + (st.answers ? answerPages(list) : '')
+  const list = build(), html = list.map(page).join('') + answerPages(st.answers ? list : list.filter((x) => x.kind.id === 'dict'))
   $('#pages').innerHTML = html || '<p class="empty">왼쪽에서 뽑을 학습지를 골라 주세요.</p>'
   const n = document.querySelectorAll('#pages .page').length
   $('#print').textContent = n ? `${n}장 인쇄하기` : '고른 학습지가 없어요'

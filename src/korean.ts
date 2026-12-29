@@ -1,7 +1,6 @@
-import { BATCHIM, JA, MO, PLAIN, SENTENCES, type Word } from './data.ts'
+import { BATCHIM, JA, MO, PLAIN, TALKS, THEMES, type Word } from './data.ts'
 import { draw, esc, grid, join, no, shuffle, split, strokes, type Body, type Cell, type Rng } from './kit.ts'
 
-const slice = <T,>(all: readonly T[], n: number, v: number) => Array.from({ length: n }, (_, i) => all[(v * n + i) % all.length])
 const times = (n: number, c: Cell): Cell[] => Array.from({ length: n }, () => c)
 
 function jamo(list: Word[], groups: number[], v: number): Body {
@@ -40,13 +39,12 @@ export function syllables(_: Rng, v: number): Body {
 const few = (n: number) => (n < 5 ? 'stack few' : 'stack')
 export function wordRows(list: Word[]): string {
   return `<div class="${few(list.length)}">${list.map(([w, e]) => {
-    const L = [...w].length, reps = Math.max(1, Math.floor(9 / L)), traced = Math.floor(reps / 2)
+    const L = [...w].length, reps = Math.max(1, Math.floor(9 / L)), traced = reps === 2 ? 0 : Math.floor(reps / 2)
     const cells = Array.from({ length: reps }, (_, k) => [...w].map((t): Cell => (k === 0 && reps > 1 ? { t, k: 'model' } : k <= traced ? { t } : {}))).flat()
-    return `<div class="wrow"><span class="emo">${e}</span>${grid(cells, 9, 17)}</div>`
+    return `<div class="wrow">${e ? `<span class="emo">${e}</span>` : ''}${grid(cells, 9, 17)}</div>`
   }).join('')}</div>`
 }
-export const wordsPlain = (_: Rng, v: number): Body => ({ html: wordRows(slice(PLAIN, 7, v)) })
-export const wordsBatchim = (_: Rng, v: number): Body => ({ html: wordRows(slice(BATCHIM, 7, v)) })
+export const theme = (id: string) => (): Body => ({ html: wordRows(THEMES.find((t) => t.id === id)!.words) })
 
 function matching(r: Rng, pool: Word[]): Body {
   const items = draw(r, pool, 6)
@@ -91,7 +89,13 @@ export function sentenceRows(list: string[]): string {
     return `<div class="sent"><p>${no(i)}${esc(s)}</p>${grid([...cells, ...cells.map(() => ({}))], 10, 16.6)}</div>`
   }).join('')}</div>`
 }
-export const sentences = (_: Rng, v: number): Body => ({ html: sentenceRows(slice(SENTENCES, 5, v)) })
+export const talk = (id: string) => (): Body => ({ html: sentenceRows(TALKS.find((t) => t.id === id)!.list) })
+
+/** 받아쓰기: 문제는 정답지에만 나온다 */
+export function dictation(r: Rng): Body {
+  const list = [...draw(r, [...PLAIN, ...BATCHIM].filter(([w]) => w.length > 1), 6).map((x) => x[0]), ...draw(r, TALKS.flatMap((t) => t.list), 2)]
+  return { html: `<div class="stack">${list.map((_, i) => `<div class="dict">${no(i)}${grid(times(10, {}), 10, 16.6)}</div>`).join('')}</div>`, answers: list }
+}
 
 /** 직접 입력한 글: 띄어쓰기가 있거나 5글자가 넘으면 문장, 아니면 낱말로 배치하고 장을 나눈다. */
 export function customPages(raw: string): Body[] {

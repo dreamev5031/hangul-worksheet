@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { BATCHIM, PLAIN, SENTENCES } from '../src/data.ts'
+import { BATCHIM, PLAIN, TALKS, THEMES } from '../src/data.ts'
 import { join, split } from '../src/kit.ts'
 import { customPages } from '../src/korean.ts'
 import { DAYS, KINDS, PLAN, byId, daySheet, pickSheet } from '../src/sheets.ts'
@@ -44,7 +44,12 @@ test('수학은 숫자 식만, 모든 수가 20 이하이고 정답이 맞고 �
 test('낱말과 문장 자료', () => {
   PLAIN.forEach(([w]) => [...w].forEach((c) => assert.equal(split(c).jong, '', w)))
   BATCHIM.forEach(([w]) => assert.ok([...w].some((c) => split(c).jong), w))
-  SENTENCES.forEach((s) => assert.ok([...s].length <= 10, s))
+  TALKS.forEach((t) => { assert.equal(t.list.length, 5); t.list.forEach((s) => assert.ok([...s].length <= 10, s)) })
+  THEMES.forEach((t) => {
+    assert.equal(new Set(t.words.map((w) => w[0])).size, 7, t.name)
+    assert.ok([0, 7].includes(t.words.filter((w) => w[1]).length), t.name)
+  })
+  const pics = [...PLAIN, ...BATCHIM].map((w) => w[1]); assert.equal(new Set(pics).size, pics.length, '그림 겹침')
   for (const c of '한글뷁의') { const d = split(c); assert.equal(join(d.cho, d.jung, d.jong), c) }
 })
 test('직접 쓰기는 장을 나누고 태그를 막는다', () => {
